@@ -1,0 +1,434 @@
+option chepCFWidth=64.
+option chepPDWidth=256.
+option chepLPWidth=256.
+
+prtcformat
+fullname:'     Full Name    ',
+name:' P    ',
+aname:' aP   ' ,
+pdg:'  number  ',
+spin2:'spin2',
+mass:' mass ',
+width:' width ',
+color:'color',
+aux:'aux',
+texname:' LaTeX(A)       ',
+atexname:'  LateX(A+)         ' .
+
+model 'modelo matias'/1.
+
+option ReduceGamma5=0.
+use sm_tex.
+
+let ProjL = (1 - gamma5)/2.
+let ProjR = (1 + gamma5)/2.
+
+parameter
+  pi=3.14159265359,
+  theta=pi/4,
+  EE  = 0.31333 : 'Electromagnetic coupling constant (<->1/128)',
+  GG  = 1.117   : 'Strong coupling constant (Z point)  (PDG-94)',
+  SW2 = 0.23122   : 'sin^2 of the Weinberg angle (PDG-2019,"on-shell")',
+  SW  = sqrt(SW2)  : 'sin of the Weinberg angle (PDG-94,"on-shell")',
+  CW  = sqrt(1-SW**2) : 'cos of the Weinberg angle'.
+parameter cs=cos(theta),
+          sn=sin(theta).
+
+let g=EE/SW, g1=EE/CW. % definicion de los acoplamientos de gauge
+
+parameter MZ = 91.1876 : 'Z-boson mass', wZ = 2.4952 .
+parameter MW = MZ*CW : 'W-boson mass', wW = 2.085 .
+
+parameter vev2num=2*MW/EE*SW.  % definicion del vev del doblete de higgs.
+let vev2=2*MW/EE*SW.  % definicion del vev del doblete de higgs.
+
+%%%%%%%%%%%%%%%%%%PARAMETROS DEL MODELO%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+parameter LD1=	0.1	:'lambda delta coupling'      ,
+          LD2=	0.2	:'lambda delta-tilde coupling',
+          LO=	0.9	:'lambda omega coupling'      ,
+          LDO=	0.6	:'lambda delta-omega coupling',
+          LHD1= 0.4                                   ,
+          LHD2= 0.4                                   ,
+          LHO=  0.2                                   ,
+          alphaD=6                                 ,
+          alphaO=4.5                                  ,
+          kappa=3.2                                   ,
+          MF=1.
+          
+parameter
+    A0=(vev2num**2)/2*(alphaO+LHO),
+    B0=(vev2num**2)/2*kappa/2,
+    C0=(vev2num**2)/2*(alphaD + LHD1 + LHD2),
+    D0=(vev2num**2)/2*(alphaO +LHO),
+    E0=(vev2num**2)/2*kappa/(2*Sqrt2),
+    F0=(vev2num**2)/2*((1/2)*(2*alphaD + LHD1 + 2*LHD2)).
+
+parameter delta2=(A0-C0)**2+4*B0**2,
+          RAIZ=sqrt(4*E0**2+(D0-F0)**2).
+parameter
+         MS01 = sqrt((A0+C0-sqrt(delta2))/2),
+         MS02 = sqrt(C0),
+         MS03 = sqrt((A0+C0+sqrt(delta2))/2),
+         MQ11 = sqrt(((D0+F0-RAIZ)/2)),
+         MQ12 = sqrt((D0+F0+RAIZ)/2),
+         MQQ  = sqrt(2*F0-C0) .  
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%         
+vector  
+  A/A: ('photon', gauge),
+  Z/Z: ('Z boson', mass MZ, width wZ, gauge),
+  'W+'/'W-': ('W boson', mass MW , width wW, gauge),
+  G/G: ('gluon', color c8, gauge).
+
+spinor
+  n1/n1: ('e-neutrino',left),
+  n2/n2: ('mu-neutrino',left),
+  n3/n3: ('tau-neutrino',left).
+prtcproperty pdg:(n1=12, n2=14, n3=16).
+
+parameter
+  Me1 = 0 : 'Electron mass', we1 = 0 : 'decay width electron',
+  Me2 = 0.1057 : 'Muon mass', we2 = 0 : 'decay width muon',
+  Me3 = 1.777 : 'Tau mass', we3 = 0 : 'decay width tau'.
+
+spinor
+  e1/E1: ('electron', mass Me1, width we1),
+  e2/E2: ('muon', mass Me2, width we2),
+  e3/E3: ('tau-lepton', mass Me3, width we3).
+prtcproperty pdg:(e1=11, e2=13, e3=15).
+
+parameter
+  Mu1 = 2.3e-3 : 'u mass', wu1 = 0 : 'decay width u',
+  Mu2 = 1.275 : 'c mass', wu2 = 0 : 'decay width c',
+  Mu3 = 173.5 : 't mass', wu3 = 2.0 : 'decay width t'.
+
+spinor
+  u1/U1:('u-quark',color c3, mass Mu1, width wu1),
+  u2/U2:('c-quark',color c3, mass Mu2, width wu2),
+  u3/U3:('t-quark',color c3, mass Mu3, width wu3).
+prtcproperty pdg:(u1=2, u2=4, u3=6).
+
+parameter
+  Md1 = 4.8e-3 : 'd mass', wd1 = 0 : 'decay width d',
+  Md2 = 0.095 : 's mass', wd2 = 0 : 'decay width s',
+  Md3 = 4.3 : 'b mass', wd3 = 0 : 'decay width b'.
+
+spinor
+  d1/D1:('d-quark',color c3, mass Md1, width wd1),
+  d2/D2:('s-quark',color c3, mass Md2, width wd2),
+  d3/D3:('b-quark',color c3, mass Md3, width wd3).
+prtcproperty pdg:(d1=1, d2=3, d3=5).
+
+parameter MH = 125.9 : 'Higgs mass'.
+scalar 
+  H/H:(Higgs, mass MH, width wH = auto).
+prtcproperty pdg:(H=25).
+let  mu2 = MH**2/2, lambdaH=MH**2/(2*vev2**2).
+%%%%%%%%%%%%%%%%%%CONTENIDO DE PARTICULAS DEL MODELO%%%%%%%%%%%%%
+scalar '~s01'/'~s01':('s01', mass MS01, width WS1 = auto).
+prtcproperty pdg: ('~s01'=300000).
+scalar '~s02'/'~s02':('s02', mass MS02, width WS2 = auto).
+ prtcproperty pdg: ('~s02'=40000).
+%charged scalar 
+scalar '~sq11'/'~SQ11' :('sq11', mass MQ11, width WQ11=auto).
+prtcproperty pdg: ('~sq11'=300001).
+scalar '~sq12'/'~SQ12' :('sq12', mass MQ12, width WQ12=auto, pdg 600001).
+scalar '~sqq'/'~SQQ' :('sqq', mass MQQ, width WQQ=auto, pdg 700000).
+scalar '~s03'/'~s03' : ('s03', mass MS03, width WS3=auto, pdg 800000).
+
+spinor '~fp'/'~Fm' :('fplus', mass MF, width WFP=auto, pdg 200005).
+spinor '~f0'/'~F0' :('fzero', mass MF, width WF0=auto, pdg 100000).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% definicion de los  dobletes leptonicos
+let l1={n1,e1}, L1={anti(n1),anti(e1)}.
+let l2={n2,e2}, L2={anti(n2),anti(e2)}.
+let l3={n3,e3}, L3={anti(n3),anti(e3)}.
+
+% definicion de los  dobletes quark
+let q1={u1,d1}, Q1={anti(u1),anti(d1)}.
+let q2={u2,d2}, Q2={anti(u2),anti(d2)}.
+let q3={u3,d3}, Q3={anti(u3),anti(d3)}.
+
+let
+  B1= -SW*Z+CW*A,
+  W3=  CW*Z+SW*A,
+  W1=  ('W+'+'W-')/Sqrt2,
+  W2= i*('W+'-'W-')/Sqrt2.
+
+let taucc = {tau1,-tau2,tau3}. % complex conjugate of tau matrices
+
+let WW1 = {W1,  W2 , W3}.
+let WW = {'W+',W3,'W-'}.
+
+%let TWW1^mu^a^b = W1^mu*tau1^a^b + W2^mu*tau2^a^b + W3^mu*tau3^a^b.
+%let TWW1cc^mu^a^b = W1^mu*tau1^a^b - W2^mu*tau2^a^b + W3^mu*tau3^a^b.
+
+let TWW1^mu^a^b = WW1^mu^c*tau^a^b^c.
+let TWW1cc^mu^a^b = WW1^mu^c*taucc^a^b^c.
+
+% quark-gluon interaction
+lterm  GG*anti(psi)*lambda*gamma*G*psi
+  where
+    psi=q1;
+    psi=q2;
+    psi=q3.
+
+
+% left fermion interaction with gauge fields
+lterm anti(psi)*i*gamma*ProjL*(deriv + i*g/2*TWW1 + i*Y*g1/2*B1)*psi
+  where 
+    psi=l1,  Y=-1;
+    psi=l2,  Y=-1;
+    psi=l3,  Y=-1;
+    psi=q1,  Y= 1/3;
+    psi=q2,  Y= 1/3;
+    psi=q3,  Y= 1/3.
+
+
+% right fermion interaction with gauge fields
+lterm anti(psi)*i*gamma*ProjR*(deriv + i*Y*g1/2*B1)*psi
+  where 
+    psi=e1, Y= -2;
+    psi=e2, Y= -2;
+    psi=e3, Y= -2;
+    psi=u1, Y=  4/3;
+    psi=u2, Y=  4/3;
+    psi=u3, Y=  4/3;
+    psi=d1, Y= -2/3;
+    psi=d2, Y= -2/3;
+    psi=d3, Y= -2/3.
+
+% definicion del doblete de Higgs
+let
+  pp = { -i*'W+.f',  (vev(vev2)+H+i*'Z.f')/Sqrt2 }, 
+  PP = {  i*'W-.f',  (vev(vev2)+H-i*'Z.f')/Sqrt2 }.
+
+% interaccion doblete de higgs con quark tipo down
+lterm
+  -M*Sqrt2/vev2*(anti(pl)*ProjR*pr*pp + anti(pr)*ProjL*pl*PP )
+  where
+    M=Md1, pl=q1, pr=d1;
+    M=Md2, pl=q2, pr=d2;
+    M=Md3, pl=q3, pr=d3.
+
+% interaccion doblete de higgs con quark tipo up
+lterm
+  -M*Sqrt2/vev2*(anti(pl)*ProjR*i*tau2*pr*PP + anti(pr)*ProjL*i*pl*tau2*pp )
+  where
+    M=Mu1, pl=q1, pr=u1;
+    M=Mu2, pl=q2, pr=u2;
+    M=Mu3, pl=q3, pr=u3.
+
+% interaccion doblete de higgs con leptones (generacion de masa)
+lterm
+  -M*Sqrt2/vev2*(anti(pl)*ProjR*pr*pp + anti(pr)*ProjL*pl*PP )
+  where
+    M=Me1,  pl=l1,  pr=e1;
+    M=Me2,  pl=l2,  pr=e2;
+    M=Me3,  pl=l3,  pr=e3.
+
+% potencial escalar del Higgs
+lterm mu2*PP*pp - lambdaH*(PP*pp)**2.
+
+
+% derivadas covariantes del Higgs
+%let Dpp^mu^a = (deriv^mu+i*g1/2*B1^mu)*pp^a + i*g/2*taupm^a^b^c*WW^mu^c*pp^b.
+%let Dpp^mu^a = (deriv^mu+i*g1/2*B1^mu)*pp^a + i*g/2*tau^a^b^c*WW1^mu^c*pp^b.
+let Dpp^mu^a = deriv^mu*pp^a + i*g/2*TWW1^mu^a^b*pp^b + i*g1/2*B1^mu*pp^a.
+
+% hermitico conjugado de Dpp
+%let DPP^mu^a = (deriv^mu-i*g1/2*B1^mu)*PP^a -i*g/2*taupm^a^b^c*{'W-'^mu,W3^mu,'W+'^mu}^c*PP^b.
+%let DPP^mu^a = (deriv^mu-i*g1/2*B1^mu)*PP^a -i*g/2*tau^b^a^c*WW1^mu^c*PP^b.
+%let DPP^mu^a = (deriv^mu-i*g1/2*B1^mu)*PP^a -i*g/2*TWW1^mu^b^a*PP^b.
+let DPP^mu^a = deriv^mu*PP^a - i*g/2*TWW1cc^mu^a^b*PP^b - i*g1/2*B1^mu*PP^a.
+
+lterm DPP*Dpp.
+
+% Self-interaction of gauge bosons
+lterm -F**2/4
+  where 
+    F=deriv^mu*B1^nu-deriv^nu*B1^mu.
+
+lterm -F**2/4
+  where
+    F=deriv^mu*WW1^nu^a-deriv^nu*WW1^mu^a -g*eps^a^b^c*WW1^mu^b*WW1^nu^c.
+
+lterm -F**2/4
+  where
+    F=deriv^mu*G^nu^a-deriv^nu*G^mu^a+i*GG*f_SU3^a^b^c*G^mu^b*G^nu^c.
+
+
+% photon gauge fixing
+lterm -G_A**2/2 where G_A = deriv*A.
+% Z-boson gauge fixing
+lterm - G_Z**2/2 where G_Z = deriv*Z + MW/CW*'Z.f'.
+% W-boson gauge fixing
+lterm -'G_+'*'G_-' where 'G_+' = deriv*'W+' + MW*'W+.f', 'G_-' = deriv*'W-' + MW*'W-.f'.
+% gluon gauge fixing
+lterm -G_G**2/2 where G_G = deriv*G.
+
+
+   
+%%%%%%%ROTATIONS%%%%%%%%%%%%%%   	 
+
+parameter sk0=-(fabs(sn)/cs)*(fabs(cs)/sn),
+          sk1=1,
+          sk2=cs/fabs(cs),
+          sk3=cs/fabs(cs).
+parameter psi0=cos(2*theta)/sk1.
+parameter psi01=((-A0+C0)*sk2)/sqrt(4*B0**2+(A0-C0)**2).          
+parameter psi1=(-D0+F0)/sqrt(4*E0**2+(D0-F0)**2).	          
+
+parameter     a11 = sqrt((1+sk3*psi01)/2),
+	      a12 = 0 ,
+	      a13=sk2*sqrt((1-sk3*psi01)/2),	      
+	      a21 =-(1/2)*sk2*sqrt((1+sk1*psi0)*(1-sk3*psi01)),
+              a22 = sk0*sqrt((1-sk1*psi0)/2) ,
+              a23= (1/2)*sqrt((1+sk1*psi0)*(1+sk3*psi01)),
+              a31=(1/2)*sk0*sk2*sqrt((-1+sk1*psi0)*(-1+sk3*psi01)),
+              a32=sqrt((1+sk1*psi0)/2),
+              a33=-(1/2)*sk0*sqrt((1-sk1*psi0)*(1+sk3*psi01)).
+              OrthMatrix({{a11,a12,a13}, {a21,a22,a23},{a31,a32,a33}}).
+           
+parameter   b11 = sqrt((1+psi1)/2) :'element 1,1 of rotation matrix R1',
+            b12r = -(cs)*sqrt((1-psi1)/2) :'element 1,2 of rotation matrix R1',
+            b12i = (sn)*sqrt((1-psi1)/2) :'element 1,2 of rotation matrix R1',
+            b21r = (cs)*sqrt((1-psi1)/2) :'element 2,1 of rotation matrix R1',
+            b21i = (sn)*sqrt((1-psi1)/2) :'element 2,1 of rotation matrix R1',
+            b22 = sqrt((1+psi1)/2) :'element 2,2 of rotation matrix R1'.
+   
+            %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%         
+
+
+let delp = (b21r+i*b21i)*'~sq11' + b22*'~sq12'.
+let delm = (b21r-i*b21i)*'~SQ11' + b22*'~SQ12'.
+
+let delpp = '~sqq'.
+let delmm = '~SQQ'.
+
+let ome0R = a11*'~s01' + a12*'~s02'+a13*'~s03'.
+let del0R = a21*'~s01' + a22*'~s02'+a23*'~s03'.
+let delim=  a31*'~s01' + a32*'~s02'+a33*'~s03'.
+
+let del0 = (del0R + i*delim)/Sqrt2.
+let del0c= (del0R - i*delim)/Sqrt2.   
+let ome0 = ome0R.
+ 
+%%%%%%%%%%%%%%%%
+
+let omep = b11*'~sq11' + (b12r+i*b12i)*'~sq12'.
+let omem = b11*'~SQ11' + (b12r-i*b12i)*'~SQ12'.
+%%%%%%%%%%%%%%%%%
+let Omega1=  (omep+omem)/Sqrt2 .
+let Omega2=i*(omep-omem)/Sqrt2 .
+let Omega3=ome0 .
+let OO1 = {Omega1, Omega2, Omega3}.
+let Omega^a^b = tau^a^b^c*OO1^c.
+let Omegacc^a^b = taucc^a^b^c*OO1^c.
+let Omegadag^a^b= tau^a^b^c*OO1^c.
+%%%%%%%%%%%%%%%%%%
+let Delta1=((delpp+del0)/Sqrt2) .
+let Delta2=i* ((delpp-del0)/Sqrt2) .
+let Delta3=delp .
+let DD1={Delta1,Delta2,Delta3}.
+let Delta1c=((delmm+del0c)/Sqrt2).
+let Delta2c=i*((-delmm+del0c)/Sqrt2).
+let Delta3c=delm.
+let DD2={Delta1c,Delta2c,Delta3c}.
+let Delta^a^b =tau^a^b^c*DD1^c.
+let Deltacc^a^b=taucc^a^b^c*DD2^c.
+let Deltadag^a^b=tau^a^b^c*DD2^c.
+
+%%%%%%%%%%%OMEGA KINETIC%%%%%%%%%%%%%%%%%
+let DOmega^mu^a^b = tau^a^b^c*(deriv^mu*OO1^c - g*eps^i1^i2^c*WW1^mu^i1*OO1^i2).
+let DOmegacc^mu^a^b = taucc^a^b^c*(deriv^mu*OO1^c - g*eps^i1^i2^c*WW1^mu^i1*OO1^i2).
+
+lterm (1/4)*DOmega^mu^a^b*DOmegacc^mu^a^b.
+
+%%%%%%%%%%%%DELTA KINETIC%%%%%%%%%%%%%%%%
+let DDELTA^mu^a^b= tau^a^b^c*((deriv^mu*DD1^c -g*eps^i1^i2^c*WW1^mu^i1*DD1^i2)+i*g1*B1^mu*DD1^c).
+let DDELTAcc^mu^a^b=taucc^a^b^c*((deriv^mu*DD2^c -g*eps^i1^i2^c*WW1^mu^i1*DD2^i2)-i*g1*B1^mu*DD2^c).
+
+lterm (1/2)*DDELTA^mu^a^b*DDELTAcc^mu^a^b.
+
+%%%%%%%%%%%%%%%%%%%%POTENCIAL ESCALAR%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%   
+let mdelta2=vev2**2*alphaD/2,
+    momega2=vev2**2*alphaO/2.
+
+lterm -((mdelta2)/2)*Deltadag^a^b*Delta^b^a.
+
+lterm -(LD1/4)*(Deltadag^i1^i2*Delta^i2^i3*Deltadag^i3^i4*Delta^i4^i1).
+
+lterm -(LD2/4)*(Deltadag^a^b*Delta^b^a)**2.
+
+lterm -((momega2)/4)*(Omegadag^a^b*Omega^b^a).
+
+lterm -(LO/16)*(Omegadag^a^b*Omega^b^a)**2.
+
+lterm -(LDO/8)*(Deltadag^a^b*Delta^b^a*Omegadag^i1^i2*Omega^i2^i1).
+
+lterm -(LHD1/2)*PP*Delta*Deltadag*pp.
+
+lterm -(LHD2/2)*(Deltadag^a^b*Delta^b^a)*PP*pp.
+
+lterm -(LHO/2)*PP*Omega*Omegadag*pp. 
+
+%%%%%%%%%PARTE FASE COMPLEJA%%%%%%%%%%%%%% 
+
+lterm -(1/4)*kappa*(cs+i*sn)*(pp^i1*i*tau2^i1^i2*Deltadag^i2^i3*Omega^i3^i4*pp^i4)+(1/4)*kappa*(cs-i*sn)*(PP^i1*i*Omegadag^i1^i2*Delta^i2^i3*tau2^i3^i4*PP^i4).
+%%%%%%%%%%%%%%%%%%ALLOWED SECTOR FOR GAUGE INVARIANCE%%%%%%%%%%%%%
+
+
+let f1 = {'~fp', '~f0'}, F2={anti('~fp'),anti('~f0')}.
+let Fcc={cc('~fp'), cc('~f0')}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+parameter yD1=0.1,
+          yD2=0.2,
+          yD3=0.3,
+          yO1=0.4,
+          yO2=0.5,
+          yO3=0.6,
+          td1=3.1415*2,
+          td2=3.1414*3,
+          td3=3.1415*4.
+parameter yD1R=yD1*cos(td1),
+          yD1I=yD1*sin(td1),
+          yD2R=yD2*cos(td2),
+          yD2I=yD2*sin(td2),
+          yD3R=yD3*cos(td3),
+          yD3I=yD3*sin(td3),
+          yO1R=yO1*cos(td1),
+          yO1I=yO1*sin(td1),
+          yO2R=yO2*cos(td1),
+          yO2I=yO2*sin(td1),
+          yO3R=yO3*cos(td1),
+          yO3I=yO3*sin(td1).
+                          
+lterm (-(yDR+i*yDI)*F2*Delta*psi +AddHermConj)
+where 
+	psi=l1, yDR=yD1R, yDI=yD1I;
+	psi=l2, yDR=yD2R, yDI=yD2I;
+	psi=l3, yDR=yD3R, yDI=yD3I.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+lterm (-(yOR+i*yOI)*Fcc*i*tau2*Omega*psi +AddHermConj) where
+	psi=l1, yOR=yO1R, yOI=yO1I; 
+	psi=l2, yOR=yO2R, yOI=yO2I;
+	psi=l3, yOR=yO3R, yOI=yO3I.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%
+lterm -MF*(anti('~fp')*'~fp'+anti('~f0')*'~f0').
+%%%%%%%%%ESCRIBIR TERMINOS CINETICOS DE LOS FERMIONES%%%%%%%%%%
+
+lterm F2*i*gamma*(deriv + i*g/2*TWW1 + i*Y*g1/2*B1)*f1
+where Y=1.
+
+SetAngle(1-SW**2=CW**2).
+SetAngle(SW**2 + CW**2=1).
+SetAngle(cs**2+sn**2=1).
+SetAngle(b11**2+b21i**2+b21r**2=1).
+SetAngle(b12i**2+b12r**2+b22**2=1).
+SetEM(A,EE).
+CheckHerm.
+CheckMasses.
+
+
+
